@@ -16,3 +16,6 @@ cargo rustc -- -C link-args="/ENTRY:_start /SUBSYSTEM:console"
 # macOS
 cargo rustc -- -C link-args="-e __start -static -nostartfiles"
 ```
+
+Phải dùng bản nightly-2023-05-15-aarch64-apple-darwin
+và thư viện bootloader = "0.9.23"
