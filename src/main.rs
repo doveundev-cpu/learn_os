@@ -12,14 +12,14 @@ use learn_os::println;
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
     println!("{}", _info);
-    loop {}
+    learn_os::hlt_loop();
 }
 
 #[cfg(test)]
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
     learn_os::test_panic_handler(_info);
-    loop {}
+    learn_os::hlt_loop();
 }
 
 #[no_mangle] // don't mangle the name of this function
@@ -28,15 +28,10 @@ pub extern "C" fn _start() -> ! {
     // named `_start` by default
     println!("Hello World{}", "!");
     learn_os::init();
-    
-    fn stack_overflow() -> ! {
-        stack_overflow();
-    }
-    stack_overflow();
 
     #[cfg(test)]
     test_main();
 
     println!("It did not crash!");
-    loop {}
+    learn_os::hlt_loop();
 }
