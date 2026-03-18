@@ -11,6 +11,7 @@ use core::panic::PanicInfo;
 pub mod vga_buffer;
 pub mod serial;
 pub mod interrupts;
+pub mod gdt;
 
 pub fn test_panic_handler(_info: &PanicInfo) -> ! {
     serial_println!("[failed]");
@@ -73,5 +74,6 @@ pub fn panic(_info: &PanicInfo) -> ! {
 }
 
 pub fn init() {
+    gdt::init();
     interrupts::init_idt();
 }
