@@ -6,6 +6,8 @@
 
 use core::panic::PanicInfo;
 use learn_os::println;
+use bootloader::{BootInfo, entry_point};
+use x86_64::structures::paging::PageTable;
 
 /// This function is called on panic.
 #[cfg(not(test))]
@@ -22,17 +24,28 @@ fn panic(_info: &PanicInfo) -> ! {
     learn_os::hlt_loop();
 }
 
-#[no_mangle] // don't mangle the name of this function
-pub extern "C" fn _start() -> ! {
+entry_point!(kernel_main);
+
+fn kernel_main(boot_info: &'static BootInfo) -> ! {
     // this function is the entry point, since the linker looks for a function
     // named `_start` by default
+    use learn_os::memory;
+    use x86_64::{structures::paging::Translate, VirtAddr};
+    use x86_64::structures::paging::Page;
+
     println!("Hello World{}", "!");
     learn_os::init();
 
-    use x86_64::registers::control::Cr3;
+    let phys_mem_offset = VirtAddr::new(boot_info.physical_memory_offset);
+    let mut mapper = unsafe { memory::init(phys_mem_offset) };
+    let mut frame_allocator = unsafe { memory::BootInfoFrameAllocator::init(&boot_info.memory_map) };
 
-    let (level_4_table, _) = Cr3::read();
-    println!("Level 4 table at address: {:?}", level_4_table.start_address());
+    let page = Page::containing_address(VirtAddr::new(0xdeadbeef000));
+    memory::create_example_mapping(page, &mut mapper, &mut frame_allocator);
+
+    let page_ptr: *mut u64 = page.start_address().as_mut_ptr();
+    unsafe { page_ptr.offset(400).write_volatile(0x_f021_f077_f065_f04e) };
+
 
     #[cfg(test)]
     test_main();

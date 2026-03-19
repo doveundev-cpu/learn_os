@@ -7,11 +7,13 @@
 
 
 use core::panic::PanicInfo;
+use bootloader::{BootInfo, entry_point};
 
 pub mod vga_buffer;
 pub mod serial;
 pub mod interrupts;
 pub mod gdt;
+pub mod memory;
 
 pub fn test_panic_handler(_info: &PanicInfo) -> ! {
     serial_println!("[failed]");
@@ -60,8 +62,10 @@ pub fn exit_qemu(exit_code: QemuExitCode) {
 }
 
 #[cfg(test)]
-#[no_mangle]
-pub extern "C" fn _start() -> ! {
+entry_point!(test_kernel_main);
+
+#[cfg(test)]
+fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
     init();
     test_main();
     hlt_loop();
