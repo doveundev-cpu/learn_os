@@ -29,6 +29,11 @@ pub extern "C" fn _start() -> ! {
     println!("Hello World{}", "!");
     learn_os::init();
 
+    use x86_64::registers::control::Cr3;
+
+    let (level_4_table, _) = Cr3::read();
+    println!("Level 4 table at address: {:?}", level_4_table.start_address());
+
     #[cfg(test)]
     test_main();
 
