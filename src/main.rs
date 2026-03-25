@@ -11,7 +11,12 @@ use learn_os::println;
 use bootloader::{BootInfo, entry_point};
 use x86_64::structures::paging::PageTable;
 use alloc::{boxed::Box, vec, vec::Vec, rc::Rc};
-
+use learn_os::task::{
+    Task,
+    simple_executor::SimpleExecutor,
+};
+use learn_os::task::keyboard;
+use learn_os::task::executor::Executor;
 /// This function is called on panic.
 #[cfg(not(test))]
 #[panic_handler]
@@ -46,27 +51,23 @@ fn kernel_main(boot_info: &'static BootInfo) -> ! {
 
     allocator::init_heap(&mut mapper, &mut frame_allocator).expect("init_heap failed");
 
-    let heap_value = Box::new(42);
-    println!("heap_value at {:p}", heap_value);
-
-    let mut vec = alloc::vec::Vec::new();
-    for i in 0..100 {
-        vec.push(i);
-    }
-    println!("vec at {:p}", vec.as_slice());
-
-    let reference_counted = Rc::new(vec![1,2,3]);
-    let reference_counted_two = reference_counted.clone();
-
-    println!("current reference counted is {} times", Rc::strong_count(&reference_counted_two));
-    core::mem::drop(reference_counted);
-    println!("current reference counted is now {} times", Rc::strong_count(&reference_counted_two));
-    
-
+    let mut executor = Executor::new();
+    executor.spawn(Task::new(example_task()));
+    executor.spawn(Task::new(keyboard::print_keypresses()));
+    executor.run();
 
     #[cfg(test)]
     test_main();
 
     println!("It did not crash!");
     learn_os::hlt_loop();
+}
+
+async fn async_number( ) -> u32 {
+    42
+}
+
+async fn example_task() {
+    let number = async_number().await;
+    println!("async number: {}", number);
 }

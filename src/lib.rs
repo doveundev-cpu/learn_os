@@ -17,6 +17,7 @@ pub mod interrupts;
 pub mod gdt;
 pub mod memory;
 pub mod allocator;
+pub mod task;
 
 pub fn test_panic_handler(_info: &PanicInfo) -> ! {
     serial_println!("[failed]");
